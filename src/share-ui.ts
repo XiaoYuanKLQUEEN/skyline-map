@@ -13,7 +13,7 @@ interface CommentReport { comment: number; text: string; by: string; city: strin
 interface PhotoReport { photo: number; rev: string; text: string; by: string; city: string; name: string; reasons: string; n: number; at: number; hidden: number }
 interface Report { city: string; name: string; by: string; reasons: string; n: number; at: number; doubted: number }
 /** as in worker/talk-core.ts */
-interface News { kind: 'comment' | 'reply' | 'city-liked' | 'liked' | 'loved' | 'voted'; city: string; name: string; at: number; fresh: boolean; comment?: number; by?: string; text?: string; n?: number }
+interface News { kind: 'comment' | 'reply' | 'city-liked' | 'liked' | 'loved' | 'voted' | 'updated'; city: string; name: string; at: number; fresh: boolean; comment?: number; by?: string; text?: string; n?: number }
 export interface ShareDeps {
   city: string;
   /** a save is loaded over the map */
@@ -245,11 +245,12 @@ export async function openMine(closed: () => void, at?: string) {
   await during(async () => { await list(); const c = cities.find((x) => x.id === at); if (c) one(c); });
 }
 
+const NEWER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08A6 6 0 1 1 12 6c1.66 0 3.140.69 4.220 1.780L13 11h7V4z"/></svg>';
 const BARS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h3v10H5zm5.500-6h3v16h-3zM16 13h3v7h-3z"/></svg>';
 /** when it was closed by pressing what it hangs from: that press must not open it again */
 let shutBy: HTMLElement | null = null, shutAt = 0;
 /** what others did with one's cities and comments, under `at`. `open`: shows the comment in this page, or false when its link has to be followed; `apart`: in a new tab */
-export async function openNews(at: HTMLElement, d: { open: (city: string, comment?: number) => boolean; apart: boolean; seen: () => void }) {
+export async function openNews(at: HTMLElement, d: { /** `updated`: it is about a map from then */ open: (city: string, comment?: number, updated?: number) => boolean; apart: boolean; seen: () => void }) {
   if (shutBy === at && performance.now() - shutAt < 400) return;
   const box = document.createElement('div'), r = at.getBoundingClientRect(), wide = document.documentElement.clientWidth, w = Math.min(380, wide - 16);
   box.className = 'card news-pop'; box.popover = 'auto'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'newsTitle'); box.tabIndex = -1;
@@ -262,17 +263,18 @@ export async function openNews(at: HTMLElement, d: { open: (city: string, commen
   show(`<p>${esc(t('Loading…'))}</p>`); document.body.append(box); box.showPopover?.(); box.focus(); at.setAttribute('aria-expanded', 'true');
   const says = (x: News) => x.kind === 'comment' ? t('{name} commented on {city}', { name: x.by!, city: x.name }) : x.kind === 'reply' ? t('{name} replied to you in {city}', { name: x.by!, city: x.name })
     : x.kind === 'voted' ? tn(x.n!, '{n} person voted in your poll in {city}', '{n} people voted in your poll in {city}', { city: x.name })
+    : x.kind === 'updated' ? t('{city}, a city you like, has been updated', { city: x.name })
     : x.kind === 'loved' ? t('The mayor of {city} likes your comment', { city: x.name })
     : x.kind === 'liked' ? tn(x.n!, '{n} person likes your comment in {city}', '{n} people like your comment in {city}', { city: x.name }) : tn(x.n!, '{n} person likes {city}', '{n} people like {city}', { city: x.name });
   let news: News[] = [];
   box.addEventListener('click', (e) => {
     const a = (e.target as HTMLElement).closest('a'), x = a && news[+a.dataset.i!];
-    if (x && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && d.open(x.city, x.comment)) { e.preventDefault(); close(); }
+    if (x && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && d.open(x.city, x.comment, x.kind === 'updated' ? x.at : undefined)) { e.preventDefault(); close(); }
   });
   try { ({ news } = await ask<{ news: News[] }>('news', {})); } catch (e) { show(`<p>${esc(why(e))}</p>`); return; }
   d.seen();
-  show(news.length ? `<ul class="news">${news.map((x, i) => `<li><a data-i="${i}" href="/c/${esc(x.city)}${x.comment ? `?comment=${x.comment}` : ''}"${d.apart ? ' target="_blank" rel="noopener"' : ''}${x.fresh ? ' class="fresh"' : ''}>${x.by ? face(x.by) : `<i class="face ${x.kind === 'voted' ? 'poll' : 'heart'}" aria-hidden="true">${x.kind === 'voted' ? BARS : HEART}</i>`}<span><b>${esc(says(x))}</b>${x.text ? `<q>${esc(x.text)}</q>` : ''}<small title="${esc(new Date(x.at).toLocaleString(locale()))}">${esc(ago(x.at))}</small></span>${x.fresh ? `<i class="dot" role="img" aria-label="${esc(t('New'))}"></i>` : ''}</a></li>`).join('')}</ul>`
-    : `<p>${esc(t('Nothing yet. Comments and likes on your cities, and replies to your comments, will be here.'))}</p>`);
+  show(news.length ? `<ul class="news">${news.map((x, i) => `<li><a data-i="${i}" href="/c/${esc(x.city)}${x.comment ? `?comment=${x.comment}` : ''}"${d.apart ? ' target="_blank" rel="noopener"' : ''}${x.fresh ? ' class="fresh"' : ''}>${x.by ? face(x.by) : `<i class="face ${x.kind === 'voted' ? 'poll' : x.kind === 'updated' ? 'newer' : 'heart'}" aria-hidden="true">${x.kind === 'voted' ? BARS : x.kind === 'updated' ? NEWER : HEART}</i>`}<span><b>${esc(says(x))}</b>${x.text ? `<q>${esc(x.text)}</q>` : ''}<small title="${esc(new Date(x.at).toLocaleString(locale()))}">${esc(ago(x.at))}</small></span>${x.fresh ? `<i class="dot" role="img" aria-label="${esc(t('New'))}"></i>` : ''}</a></li>`).join('')}</ul>`
+    : `<p>${esc(t('Nothing yet. Comments and likes on your cities, replies to your comments and new maps of cities you like will be here.'))}</p>`);
   offerMail(box);
 }
 
