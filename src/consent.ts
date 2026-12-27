@@ -18,6 +18,7 @@ const TEXT: Record<Lang, { msg: string; more: string; yes: string; no: string }>
   ko: { msg: '방문 수를 세고 유용한 정보를 수집해도 될까요? 분석 쿠키로 무엇을 개선할지 알 수 있어요.', more: '자세히', yes: '좋아요', no: '아니요' },
   ru: { msg: 'Можно мы будем считать посещения и собирать немного полезной информации? Аналитические файлы cookie помогают понять, что улучшить.', more: 'Подробнее', yes: 'Хорошо', no: 'Нет, спасибо' },
   zh: { msg: '可以使用分析型 Cookie 统计访问量和收集使用信息吗？这些数据能帮助我们改进网站。', more: '了解详情', yes: '同意', no: '拒绝' },
+  ja: { msg: 'アクセス数や利用状況を計測してもよろしいですか？分析用Cookieはサイト改善の参考に使われます。', more: '詳細', yes: 'OK', no: 'いいえ' },
 };
 let lang: Lang = pickLang(savedLang(), browserLangs());
 

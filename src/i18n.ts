@@ -4,11 +4,12 @@
 import { KO } from './i18n-ko';
 import { RU } from './i18n-ru';
 import { ZH } from './i18n-zh';
+import { JA } from './i18n-ja';
 import { type Lang, LANGS, LANG_KEY, LANG_EVENT, localeOf, pickLang, savedLang, browserLangs } from './lang';
 
 export { type Lang, LANGS };
 /** every language in LANGS needs a table here (English is the key itself) */
-export const DICTS: Record<Lang, Record<string, string>> = { en: {}, ko: KO, ru: RU, zh: ZH };
+export const DICTS: Record<Lang, Record<string, string>> = { en: {}, ko: KO, ru: RU, zh: ZH, ja: JA };
 
 let lang: Lang = 'en';
 const subs = new Set<() => void>();
