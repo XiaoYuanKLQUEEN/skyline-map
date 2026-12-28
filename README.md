@@ -29,11 +29,12 @@
   - **Places:** the busiest shops, parks and sights, park and tour figures, and buildings with problems.
   - **Compare saves:** population, jobs, happiness, transit and more over several saves of your city.
 - **CSLModernMap exports (experimental):** `.cmm` files (and the older `.cmm.gz`) open with the full map, lanes, exact one-way streets and speed limits (including TM:PE limits), the game's district boundaries and directions. Transit paths the file leaves out are rebuilt for ferries and walking tours and marked as estimated; ship and airplane lines aren't drawn. See `docs/research/cmm-format.md`.
+- **Cities: Skylines II saves (experimental):** open a `.cok` save directly, without a mod: roads, tracks and paths with their lanes, one-way streets and speed limits, buildings with their real heights, districts, terrain and water, transit lines on the way they run, and directions. Satellite view, street view, the time-lapse and city data such as traffic and population are for the first game. Tested with seven saves made between November 2023 and February 2026; a save from a newer version of the game may not open. Street names the game made up itself aren't in the save. See `docs/research/cs2-save.md`.
 - **Vellum Bridge exports:** `.vellummap` files open as a map, with approximate directions. These files have no lane data, so speeds and one-way streets are estimated from each road's type and every route is labelled approximate. Adding the save (`.crp`) the export was made from brings traffic, ridership, the overlays and city statistics, and routes on the save's real lanes and one-way streets.
 - **Share a city:** sign in with Google, press "Share" above the map, and anyone can open the map by its link, without an account or the game. What the save adds and satellite pictures of the city can go along. It is shown in the public [gallery](https://skylinemap.app/gallery) with the cities others shared, where one city after another opens beside the list. People can like it and comment on it, if you let them; a station or road clicked on the map while writing goes into the comment and gets a numbered pin, and you can leave notes of your own on your city's map. You can delete it at any time.
 - **English, Korean, Russian and Simplified Chinese** interface, desktop and phone layouts, with metric or imperial units.
 
-Everything runs in the browser. Map and save files are read on the visitor's own device. A city is uploaded only when its owner signs in and shares it. Cities: Skylines 1 only.
+Everything runs in the browser. Map and save files are read on the visitor's own device. A city is uploaded only when its owner signs in and shares it. Made for the first Cities: Skylines; saves of the second open as an experiment.
 
 ## Run it locally
 
@@ -110,9 +111,10 @@ cd desktop && npm ci && npm start
 
 Questions, or a map to show? [Chat with us on Discord](https://discord.gg/SjQvVB7Eb8).
 
-Three ways to help:
+Four ways to help:
 
 - **Report a bug or share an idea.** [Open an issue](https://github.com/hjun1052/skyline-map/issues/new/choose). You don't need to know any code.
+- **Try a Cities: Skylines II save.** Support is experimental. [Tell us](https://github.com/hjun1052/skyline-map/issues/new?template=cs2_save.yml) if yours doesn't open or looks wrong; saves from recent versions of the game help most.
 - **Translate.** The app speaks English, Korean, Russian and Simplified Chinese. [Improve one of them or add another](CONTRIBUTING.md#translations).
 - **Change the code.** Look through the [good first issues](https://github.com/hjun1052/skyline-map/labels/good%20first%20issue), then read [CONTRIBUTING.md](CONTRIBUTING.md): it covers setup, the checks to run and how reviews work.
 
